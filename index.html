@@ -1,0 +1,1522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Mysterious Scent of Edinburgh Christmas Market — Picture Book</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: 典雅繪本襯線體與易讀黑體 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Noto Serif TC"', 'Georgia', 'serif'],
+            sans: ['"Noto Sans TC"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            midnight: '#0f172a',
+            burgundy: '#7f1d1d',
+            forest: '#14532d',
+            parchment: '#faf5eb',
+            gold: '#e5b869',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* 書本立體陰影與書脊折痕效果 */
+    .book-shadow {
+      box-shadow:
+        0 25px 60px -12px rgba(0, 0, 0, 0.65),
+        0 0 0 1px rgba(229, 184, 105, 0.25);
+    }
+
+    .book-spine {
+      background: linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 0) 0%,
+        rgba(0, 0, 0, 0.14) 44%,
+        rgba(0, 0, 0, 0.34) 50%,
+        rgba(0, 0, 0, 0.14) 56%,
+        rgba(0, 0, 0, 0) 100%
+      );
+    }
+
+    /* 羊皮紙紋理感 */
+    .parchment-bg {
+      background-color: #faf5eb;
+      background-image: radial-gradient(rgba(180, 145, 95, 0.08) 1px, transparent 0);
+      background-size: 20px 20px;
+    }
+
+    /* 翻頁淡入動畫 */
+    @keyframes spreadFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px) scale(0.992);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .spread-animate {
+      animation: spreadFadeIn 0.35s ease-out forwards;
+    }
+
+    /* 飄雪動畫 */
+    @keyframes snowFall {
+      0% {
+        transform: translateY(-10px) translateX(0);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.85;
+      }
+      85% {
+        opacity: 0.85;
+      }
+      100% {
+        transform: translateY(105vh) translateX(24px);
+        opacity: 0;
+      }
+    }
+
+    .snowflake {
+      position: fixed;
+      top: -12px;
+      color: #ffffff;
+      pointer-events: none;
+      z-index: 5;
+      animation-name: snowFall;
+      animation-timing-function: linear;
+      animation-iteration-count: infinite;
+    }
+
+    /* 文字在深色插圖上的柔和光暈，確保極致可讀性 */
+    .night-text-shadow {
+      text-shadow: 0 2px 10px rgba(5, 10, 24, 0.95), 0 1px 3px rgba(0, 0, 0, 0.9);
+    }
+
+    /* 隱藏捲動條 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* 列印樣書設定（支援匯出 PDF） */
+    @media print {
+      body {
+        background: white !important;
+        color: black !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-all-container {
+        display: block !important;
+      }
+      .print-spread {
+        page-break-after: always;
+        break-after: page;
+        width: 100%;
+        aspect-ratio: 16 / 10;
+        position: relative;
+        overflow: hidden;
+        margin-bottom: 16px;
+        border: 1px solid #ddd;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen flex flex-col selection:bg-amber-400/30 selection:text-amber-100 overflow-x-hidden">
+
+  <!-- 雪花飄落容器 -->
+  <div id="snow-layer" class="no-print" aria-hidden="true"></div>
+
+  <!-- 頂部閱讀工具列 -->
+  <header class="no-print sticky top-0 z-40 bg-slate-900/90 backdrop-blur-md border-b border-amber-200/15 px-3 sm:px-6 py-3">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 sm:gap-4">
+      <!-- 書名標誌 -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span id="brand-badge" class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950 font-serif font-bold text-lg shadow-md shrink-0">
+          🦊
+        </span>
+        <div class="truncate">
+          <h1 id="header-title" class="font-serif font-bold text-amber-100 text-sm sm:text-base truncate">
+            The Mysterious Scent of Edinburgh Christmas Market
+          </h1>
+          <p id="header-subtitle" class="text-[11px] sm:text-xs text-slate-400">
+            A Scottish Winter Family Exploration Picture Book
+          </p>
+        </div>
+      </div>
+
+      <!-- 工具操作按鈕群 -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5 flex-wrap">
+        <button
+          id="btn-toggle-lang"
+          type="button"
+          class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 border border-amber-300/40 text-xs sm:text-sm font-semibold transition cursor-pointer"
+          title="Switch Language / 切換語言"
+        >
+          <span>🌐</span>
+          <span id="lang-label">中文</span>
+        </button>
+
+        <button
+          id="btn-toggle-snow"
+          type="button"
+          class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-100 border border-slate-700 text-xs sm:text-sm transition cursor-pointer"
+          title="Toggle Edinburgh Snow Effect"
+        >
+          <span>❄️</span>
+          <span id="snow-label" class="hidden sm:inline">Snow: On</span>
+        </button>
+
+        <button
+          id="btn-print"
+          type="button"
+          class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 text-xs sm:text-sm transition cursor-pointer"
+          title="Print or Save as PDF"
+        >
+          <span>🖨️</span>
+          <span id="print-label" class="hidden md:inline">Export PDF</span>
+        </button>
+
+        <button
+          id="btn-open-upload"
+          type="button"
+          class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs sm:text-sm transition cursor-pointer"
+          title="Book Settings & Image Manager"
+        >
+          <span>⚙️</span>
+          <span id="settings-label" class="hidden sm:inline">Settings</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 輕量提示條 -->
+  <div
+    id="toast"
+    class="no-print fixed bottom-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900/95 border border-amber-300/40 text-amber-100 text-sm shadow-2xl opacity-0 pointer-events-none transition-all duration-300"
+    role="status"
+    aria-live="polite"
+  ></div>
+
+  <!-- 主舞台：繪本翻頁預覽區 -->
+  <main class="no-print flex-1 flex flex-col items-center justify-center px-3 sm:px-6 py-4 sm:py-6 relative z-10 w-full">
+    <!-- 頁碼與當前跨頁標題 -->
+    <div class="w-full max-w-5xl flex items-center justify-between mb-2.5 px-1 text-xs sm:text-sm text-amber-200/85">
+      <span id="spread-label" class="font-serif font-semibold tracking-wide">Cover</span>
+      <span id="spread-counter" class="text-slate-400">Spread 1 / 10</span>
+    </div>
+
+    <!-- 繪本外框 (支援觸控左右滑動) -->
+    <div class="w-full max-w-5xl relative flex items-center justify-center">
+      <!-- 左翻頁大按鈕 (桌面版) -->
+      <button
+        id="btn-prev-side"
+        type="button"
+        aria-label="Previous Spread"
+        class="hidden lg:flex items-center justify-center w-11 h-11 rounded-full bg-slate-900/85 hover:bg-amber-400 hover:text-slate-950 text-amber-200 border border-amber-200/25 shadow-xl transition -ml-14 mr-3 shrink-0 cursor-pointer disabled:opacity-30 disabled:pointer-events-none"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+      </button>
+
+      <!-- 繪本實體畫布 -->
+      <div
+        id="book-stage"
+        class="w-full rounded-2xl overflow-hidden book-shadow bg-slate-900 relative select-none"
+      >
+        <!-- 動態渲染目前跨頁內容 -->
+        <div id="spread-viewport" class="w-full min-h-[480px] sm:min-h-[540px] lg:aspect-[16/10] relative"></div>
+      </div>
+
+      <!-- 右翻頁大按鈕 (桌面版) -->
+      <button
+        id="btn-next-side"
+        type="button"
+        aria-label="Next Spread"
+        class="hidden lg:flex items-center justify-center w-11 h-11 rounded-full bg-slate-900/85 hover:bg-amber-400 hover:text-slate-950 text-amber-200 border border-amber-200/25 shadow-xl transition ml-3 -mr-14 shrink-0 cursor-pointer disabled:opacity-30 disabled:pointer-events-none"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+      </button>
+    </div>
+
+    <!-- 底部翻頁導覽列與分頁縮圖條 -->
+    <div class="w-full max-w-5xl mt-4 flex flex-col gap-3">
+      <!-- 手機／平板友善控制按鈕 -->
+      <div class="flex items-center justify-between gap-3">
+        <button
+          id="btn-prev"
+          type="button"
+          class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-100 border border-slate-700 text-sm font-medium transition cursor-pointer disabled:opacity-35 disabled:pointer-events-none"
+        >
+          <span>←</span>
+          <span id="prev-label">Previous</span>
+        </button>
+
+        <p id="nav-hint" class="hidden sm:block text-xs text-slate-400">
+          Tip: Use <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-amber-200">←</kbd> <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-amber-200">→</kbd> keys or swipe to turn pages
+        </p>
+
+        <button
+          id="btn-next"
+          type="button"
+          class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-sm font-semibold transition cursor-pointer disabled:opacity-35 disabled:pointer-events-none"
+        >
+          <span id="next-label">Next</span>
+          <span>→</span>
+        </button>
+      </div>
+
+      <!-- 頁次快速跳轉膠囊列 -->
+      <nav id="page-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1" aria-label="Book page navigation"></nav>
+    </div>
+  </main>
+
+  <!-- 設定與本機暫時換圖 Modal 彈窗 -->
+  <div
+    id="upload-modal"
+    class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="upload-modal-title"
+  >
+    <div class="w-full max-w-2xl rounded-2xl bg-slate-900 border border-amber-200/25 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <h2 id="upload-modal-title" class="font-serif font-bold text-lg text-amber-100">
+            ⚙️ Book Settings &amp; Illustration Manager
+          </h2>
+          <p class="text-xs text-slate-400 mt-0.5">
+            Automatically loads <code class="text-amber-300">img1.jpg</code>–<code class="text-amber-300">img4.jpg</code> from your GitHub repository. You can also customize credits or preview local images here.
+          </p>
+        </div>
+        <button
+          id="btn-close-upload"
+          type="button"
+          class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center cursor-pointer"
+          aria-label="Close"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4">
+        <!-- 出版資訊客製設定 -->
+        <div class="rounded-xl bg-slate-800/60 border border-slate-700/80 p-4 space-y-3">
+          <h3 class="text-xs font-semibold text-amber-200">Cover &amp; Credits</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="input-author" class="block text-[11px] text-slate-400 mb-1">Author</label>
+              <input id="input-author" type="text" value="Macau Family Travel Writer" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-400" />
+            </div>
+            <div>
+              <label for="input-illustrator" class="block text-[11px] text-slate-400 mb-1">Illustrator</label>
+              <input id="input-illustrator" type="text" value="Winter Tales Studio" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-400" />
+            </div>
+            <div>
+              <label for="select-cover-img" class="block text-[11px] text-slate-400 mb-1">Cover Artwork</label>
+              <select id="select-cover-img" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-400">
+                <option value="img2">Image 2: Hot Chocolate Stall (Warm &amp; Festive)</option>
+                <option value="img3">Image 3: Snowy Fox Encounter (Magical)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 張圖片暫時替換格 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <label class="group block rounded-xl border border-dashed border-slate-600 hover:border-amber-400 bg-slate-800/50 p-3.5 cursor-pointer transition">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-semibold text-amber-300">Image 1 · Market Entrance</span>
+              <span id="status-img1" class="text-[11px] text-emerald-400">Auto: img1.jpg</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mb-2">Used on P.2–P.3</p>
+            <input type="file" accept="image/*" data-slot="img1" class="upload-input block w-full text-xs text-slate-300 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-amber-400/20 file:text-amber-200 hover:file:bg-amber-400/30" />
+          </label>
+
+          <label class="group block rounded-xl border border-dashed border-slate-600 hover:border-amber-400 bg-slate-800/50 p-3.5 cursor-pointer transition">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-semibold text-amber-300">Image 2 · Hot Chocolate Stall</span>
+              <span id="status-img2" class="text-[11px] text-emerald-400">Auto: img2.jpg</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mb-2">Used on Cover / P.4–P.5</p>
+            <input type="file" accept="image/*" data-slot="img2" class="upload-input block w-full text-xs text-slate-300 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-amber-400/20 file:text-amber-200 hover:file:bg-amber-400/30" />
+          </label>
+
+          <label class="group block rounded-xl border border-dashed border-slate-600 hover:border-amber-400 bg-slate-800/50 p-3.5 cursor-pointer transition">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-semibold text-amber-300">Image 3 · Wild Fox Encounter</span>
+              <span id="status-img3" class="text-[11px] text-emerald-400">Auto: img3.jpg</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mb-2">Used on P.6–P.7 / P.13 Inset</p>
+            <input type="file" accept="image/*" data-slot="img3" class="upload-input block w-full text-xs text-slate-300 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-amber-400/20 file:text-amber-200 hover:file:bg-amber-400/30" />
+          </label>
+
+          <label class="group block rounded-xl border border-dashed border-slate-600 hover:border-amber-400 bg-slate-800/50 p-3.5 cursor-pointer transition">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-semibold text-amber-300">Image 4 · National Museum</span>
+              <span id="status-img4" class="text-[11px] text-emerald-400">Auto: img4.jpg</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mb-2">Used on P.10–P.11 / P.12 Inset</p>
+            <input type="file" accept="image/*" data-slot="img4" class="upload-input block w-full text-xs text-slate-300 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-amber-400/20 file:text-amber-200 hover:file:bg-amber-400/30" />
+          </label>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-slate-800 flex items-center justify-between gap-3 bg-slate-900/90">
+        <button
+          id="btn-reset-imgs"
+          type="button"
+          class="px-3 py-2 rounded-xl text-xs text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition cursor-pointer"
+        >
+          Reset to img1–img4.jpg
+        </button>
+        <button
+          id="btn-done-upload"
+          type="button"
+          class="px-5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold text-xs sm:text-sm transition cursor-pointer"
+        >
+          Save &amp; Return
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 列印專用全書展開容器（平時隱藏，列印時顯示全部跨頁） -->
+  <div id="print-all-root" class="hidden print-all-container"></div>
+
+  <script>
+    /**
+     * The Mysterious Scent of Edinburgh Christmas Market — GitHub Bilingual Picture Book
+     * Defaults to English (with instant English / Traditional Chinese switcher)
+     * Automatically loads ./img1.jpg ~ ./img4.jpg with graceful SVG fallback
+     */
+    (function () {
+      'use strict';
+
+      // ==========================================
+      // 1. State Management (Defaults to English & GitHub images)
+      // ==========================================
+      const DEFAULT_GITHUB_IMAGES = {
+        img1: './img1.jpg',
+        img2: './img2.jpg',
+        img3: './img3.jpg',
+        img4: './img4.jpg',
+      };
+
+      const state = {
+        lang: 'en', // 'en' (English default) or 'zh' (Traditional Chinese)
+        currentSpread: 0,
+        selectedQuizOption: null,
+        snowEnabled: true,
+        coverSlot: 'img2',
+        authorName: 'Macau Family Travel Writer',
+        illustratorName: 'Winter Tales Studio',
+        explorerNote: '',
+        images: { ...DEFAULT_GITHUB_IMAGES },
+      };
+
+      // ==========================================
+      // 2. 備援內建 SVG 繪本場景（當圖片尚未上傳或路徑錯誤時自動顯示）
+      // ==========================================
+      function getFallbackSVG(slot) {
+        if (slot === 'img1') {
+          return `
+            <svg viewBox="0 0 1200 750" class="w-full h-full object-cover" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#0b132b"/>
+                  <stop offset="55%" stop-color="#1c2541"/>
+                  <stop offset="100%" stop-color="#283655"/>
+                </linearGradient>
+                <radialGradient id="lampGlow1" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#fde68a" stop-opacity="0.9"/>
+                  <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+              <rect width="1200" height="750" fill="url(#sky1)"/>
+              <g fill="#fef3c7" opacity="0.7">
+                <circle cx="140" cy="90" r="2"/><circle cx="290" cy="60" r="1.5"/><circle cx="480" cy="110" r="2"/>
+                <circle cx="670" cy="70" r="2.5"/><circle cx="880" cy="95" r="1.8"/><circle cx="1060" cy="80" r="2"/>
+              </g>
+              <path d="M580 420 L650 280 L760 250 L980 245 L1120 310 L1200 420 Z" fill="#172038"/>
+              <g fill="#263354" stroke="#f59e0b" stroke-opacity="0.25" stroke-width="1">
+                <rect x="740" y="185" width="75" height="65"/><polygon points="735,185 777,155 820,185"/>
+                <rect x="820" y="170" width="110" height="80"/><polygon points="815,170 875,140 935,170"/>
+                <rect x="935" y="195" width="60" height="55"/>
+              </g>
+              <g fill="#fcd34d" opacity="0.85">
+                <rect x="758" y="205" width="8" height="12"/><rect x="780" y="205" width="8" height="12"/>
+                <rect x="840" y="190" width="9" height="14"/><rect x="865" y="190" width="9" height="14"/>
+                <rect x="890" y="190" width="9" height="14"/><rect x="955" y="210" width="8" height="12"/>
+              </g>
+              <g fill="#1b243b" stroke="#94a3b8" stroke-opacity="0.2">
+                <polygon points="360,440 385,220 400,115 415,220 440,440"/>
+                <rect x="372" y="290" width="56" height="150"/>
+                <path d="M385 440 Q400 380 415 440 Z" fill="#f59e0b" opacity="0.35"/>
+              </g>
+              <rect x="0" y="455" width="1200" height="295" fill="#13221c"/>
+              <path d="M0 640 Q420 550 760 470 L980 470 Q640 600 220 750 L0 750 Z" fill="#2c3340" opacity="0.85"/>
+              <circle cx="720" cy="340" r="60" fill="url(#lampGlow1)"/>
+              <circle cx="1000" cy="340" r="60" fill="url(#lampGlow1)"/>
+              <g opacity="0.92">
+                <rect x="502" y="560" width="56" height="88" rx="16" fill="#166534"/>
+                <rect x="506" y="546" width="48" height="18" rx="8" fill="#b91c1c"/>
+                <circle cx="530" cy="522" r="24" fill="#f5d0b5"/>
+                <path d="M505 516 Q530 486 555 516 Z" fill="#78350f"/>
+              </g>
+            </svg>
+          `;
+        }
+
+        if (slot === 'img2') {
+          return `
+            <svg viewBox="0 0 1200 750" class="w-full h-full object-cover" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#0c142c"/>
+                  <stop offset="60%" stop-color="#1e293b"/>
+                  <stop offset="100%" stop-color="#334155"/>
+                </linearGradient>
+                <radialGradient id="goldGlow2" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#fef08a" stop-opacity="0.85"/>
+                  <stop offset="65%" stop-color="#f59e0b" stop-opacity="0.25"/>
+                  <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+              <rect width="1200" height="750" fill="url(#sky2)"/>
+              <g transform="translate(610, 310)" stroke="#fde68a" fill="none">
+                <circle r="210" stroke-width="4" opacity="0.85"/>
+                <circle r="175" stroke-width="2" opacity="0.5"/>
+                <circle r="18" fill="#fef08a"/>
+                <g stroke-width="2" opacity="0.65">
+                  <line x1="0" y1="-210" x2="0" y2="210"/><line x1="-210" y1="0" x2="210" y2="0"/>
+                  <line x1="-148" y1="-148" x2="148" y2="148"/><line x1="148" y1="-148" x2="-148" y2="148"/>
+                </g>
+              </g>
+              <circle cx="940" cy="360" r="280" fill="url(#goldGlow2)"/>
+              <rect x="740" y="250" width="440" height="450" fill="#451a03" stroke="#92400e" stroke-width="4"/>
+              <polygon points="700,260 960,115 1210,260" fill="#78350f" stroke="#f59e0b" stroke-width="4"/>
+              <rect x="815" y="175" width="275" height="82" rx="10" fill="#29150a" stroke="#fbbf24" stroke-width="3"/>
+              <text x="952" y="210" text-anchor="middle" fill="#fef3c7" font-family="Georgia, serif" font-size="22" font-weight="bold">HOT CHOCOLATE</text>
+              <text x="952" y="238" text-anchor="middle" fill="#fcd34d" font-family="Georgia, serif" font-size="18">&amp; MARSHMALLOWS</text>
+              <rect x="0" y="560" width="1200" height="190" fill="#cbd5e1" opacity="0.22"/>
+            </svg>
+          `;
+        }
+
+        if (slot === 'img3') {
+          return `
+            <svg viewBox="0 0 1200 750" class="w-full h-full object-cover" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="sky3" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#0a1128"/>
+                  <stop offset="65%" stop-color="#1e2d4a"/>
+                  <stop offset="100%" stop-color="#334155"/>
+                </linearGradient>
+                <radialGradient id="streetLamp" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95"/>
+                  <stop offset="45%" stop-color="#f59e0b" stop-opacity="0.35"/>
+                  <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+              <rect width="1200" height="750" fill="url(#sky3)"/>
+              <circle cx="485" cy="180" r="190" fill="url(#streetLamp)"/>
+              <rect x="478" y="215" width="14" height="360" fill="#1e293b"/>
+              <polygon points="462,155 508,155 498,215 472,215" fill="#fef08a" stroke="#1e293b" stroke-width="4"/>
+              <rect x="0" y="530" width="1200" height="220" fill="#cbd5e1" opacity="0.88"/>
+              <g transform="translate(150, 465)">
+                <path d="M85 110 Q-10 95 -30 155 Q15 190 95 148 Z" fill="#ea580c"/>
+                <path d="M-30 155 Q-10 132 18 144 Q4 176 -30 155 Z" fill="#fffbeb"/>
+                <ellipse cx="165" cy="122" rx="85" ry="42" fill="#ea580c"/>
+                <ellipse cx="255" cy="76" rx="42" ry="30" fill="#ea580c"/>
+                <polygon points="215,58 232,12 252,55" fill="#ea580c"/>
+                <polygon points="245,55 268,14 278,60" fill="#ea580c"/>
+              </g>
+            </svg>
+          `;
+        }
+
+        return `
+          <svg viewBox="0 0 1200 750" class="w-full h-full object-cover" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="domeLight" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#f8fafc"/>
+                <stop offset="55%" stop-color="#efe8d8"/>
+                <stop offset="100%" stop-color="#dfd3bc"/>
+              </linearGradient>
+            </defs>
+            <rect width="1200" height="750" fill="url(#domeLight)"/>
+            <g stroke="#cbd5e1" stroke-width="4" fill="none">
+              <path d="M180 340 Q600 -80 1020 340"/>
+              <path d="M290 340 Q600 10 910 340"/>
+            </g>
+            <rect x="0" y="545" width="1200" height="205" fill="#d6b485"/>
+            <rect x="275" y="420" width="380" height="330" rx="10" fill="#784421" stroke="#451a03" stroke-width="4"/>
+            <rect x="305" y="445" width="260" height="145" rx="6" fill="#fef3c7" stroke="#b45309" stroke-width="3"/>
+            <text x="435" y="478" text-anchor="middle" fill="#451a03" font-family="Georgia, serif" font-size="16" font-weight="bold">EXPLORE ANIMAL SCENTS - FOX</text>
+          </svg>
+        `;
+      }
+
+      /**
+       * 產生某個插圖槽的 HTML：
+       * 預設載入 ./img1.jpg ~ ./img4.jpg；若瀏覽器讀不到圖片檔，自動無縫顯示備援繪本插畫
+       */
+      function renderArt(slot, extraClass = '') {
+        const imgSrc = state.images[slot];
+        return `
+          <div class="w-full h-full relative">
+            <img
+              src="${imgSrc}"
+              alt="Storybook illustration ${slot}"
+              class="w-full h-full object-cover ${extraClass}"
+              onerror="this.style.display='none'; if(this.nextElementSibling){this.nextElementSibling.style.display='block';}"
+            />
+            <div class="w-full h-full hidden ${extraClass}">${getFallbackSVG(slot)}</div>
+          </div>
+        `;
+      }
+
+      // ==========================================
+      // 3. Bilingual Book Content (10 Spreads / 16 Pages)
+      // ==========================================
+      const spreads = [
+        {
+          id: 'cover',
+          pill: { en: 'Cover', zh: '封面' },
+          label: { en: 'Cover', zh: '封面 Cover' },
+          render: () => {
+            const isEn = state.lang === 'en';
+            return `
+              <div class="relative w-full h-full min-h-[480px] sm:min-h-[540px] flex flex-col justify-between overflow-hidden bg-slate-950">
+                <div class="absolute inset-0">
+                  ${renderArt(state.coverSlot)}
+                  <div class="absolute inset-0 bg-gradient-to-b from-slate-950/85 via-slate-950/20 to-slate-950/80"></div>
+                </div>
+
+                <!-- Top Gold Title -->
+                <div class="relative z-10 text-center px-6 pt-8 sm:pt-12">
+                  <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-xs tracking-widest mb-3 backdrop-blur-sm">
+                    <span>✦</span> ${isEn ? 'A Scottish Winter Family Picture Book' : '蘇格蘭冬日親子探索繪本'} <span>✦</span>
+                  </div>
+                  <h2 class="font-serif font-black text-3xl sm:text-5xl md:text-[52px] text-transparent bg-clip-text bg-gradient-to-b from-amber-100 via-amber-200 to-amber-500 drop-shadow-[0_4px_16px_rgba(0,0,0,0.9)] tracking-wide leading-tight">
+                    ${isEn ? 'The Mysterious Scent of Edinburgh Christmas Market' : '愛丁堡聖誕市集的神秘氣味'}
+                  </h2>
+                  <p class="mt-2.5 text-amber-100/90 font-serif text-sm sm:text-base night-text-shadow">
+                    ${isEn ? '愛丁堡聖誕市集的神秘氣味' : 'The Mysterious Scent of Edinburgh Christmas Market'}
+                  </p>
+                </div>
+
+                <!-- Bottom Credits -->
+                <div class="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-2 px-6 sm:px-10 pb-6 sm:pb-8 text-xs sm:text-sm text-amber-100/90 night-text-shadow">
+                  <span>${isEn ? `Written by ${escapeHTML(state.authorName)} · Illustrated by ${escapeHTML(state.illustratorName)}` : `文／${escapeHTML(state.authorName)}　圖／${escapeHTML(state.illustratorName)}`}</span>
+                  <span class="px-3 py-1 rounded-lg bg-slate-950/60 border border-amber-300/30 text-amber-200 text-xs">
+                    ${isEn ? 'Click Next to Begin Reading →' : '點擊下一頁開始閱讀 →'}
+                  </span>
+                </div>
+              </div>
+            `;
+          },
+        },
+        {
+          id: 'p1',
+          pill: { en: 'P.1 Title', zh: 'P.1 扉頁' },
+          label: { en: 'P.1 Title Page', zh: 'P.1 扉頁 Title Page' },
+          render: () => {
+            const isEn = state.lang === 'en';
+            return `
+              <div class="relative w-full h-full min-h-[480px] sm:min-h-[540px] parchment-bg text-slate-800 flex flex-col items-center justify-center p-8 sm:p-14 text-center overflow-hidden">
+                <div class="absolute inset-4 sm:inset-7 border border-amber-800/20 rounded-xl pointer-events-none"></div>
+                <div class="absolute inset-5 sm:inset-8 border border-amber-800/10 rounded-lg pointer-events-none"></div>
+
+                <div class="text-amber-700/70 text-xl tracking-[0.6em] mb-4">❄ ✦ ❄</div>
+                <h2 class="font-serif font-black text-2xl sm:text-4xl text-burgundy tracking-wide mb-4 max-w-2xl leading-snug">
+                  ${isEn ? 'The Mysterious Scent of Edinburgh Christmas Market' : '愛丁堡聖誕市集的神秘氣味'}
+                </h2>
+                <div class="w-20 h-0.5 bg-amber-700/40 my-3"></div>
+                <p class="font-serif italic text-slate-600 text-base sm:text-lg mt-2">
+                  ${isEn ? 'Dedicated to every little explorer with a curious heart' : '獻給每一位對世界充滿好奇的小小探索家'}
+                </p>
+
+                <p class="mt-8 text-xs sm:text-sm text-slate-500">
+                  ${isEn ? `Written by ${escapeHTML(state.authorName)} · Illustrated by ${escapeHTML(state.illustratorName)}` : `文／${escapeHTML(state.authorName)}　・　圖／${escapeHTML(state.illustratorName)}`}
+                </p>
+
+                <!-- Fox pawprints leading to the page turn -->
+                <svg class="absolute bottom-7 right-8 w-44 h-16 text-amber-900/35 pointer-events-none" viewBox="0 0 220 70" fill="currentColor">
+                  <g transform="translate(10,42) rotate(-12)">
+                    <ellipse cx="10" cy="12" rx="5" ry="4"/><circle cx="4" cy="4" r="2.2"/><circle cx="10" cy="2" r="2.2"/><circle cx="16" cy="4" r="2.2"/>
+                  </g>
+                  <g transform="translate(65,30) rotate(-8)">
+                    <ellipse cx="10" cy="12" rx="5" ry="4"/><circle cx="4" cy="4" r="2.2"/><circle cx="10" cy="2" r="2.2"/><circle cx="16" cy="4" r="2.2"/>
+                  </g>
+                  <g transform="translate(122,22) rotate(-4)">
+                    <ellipse cx="10" cy="12" rx="5" ry="4"/><circle cx="4" cy="4" r="2.2"/><circle cx="10" cy="2" r="2.2"/><circle cx="16" cy="4" r="2.2"/>
+                  </g>
+                  <g transform="translate(178,16) rotate(0)">
+                    <ellipse cx="10" cy="12" rx="5" ry="4"/><circle cx="4" cy="4" r="2.2"/><circle cx="10" cy="2" r="2.2"/><circle cx="16" cy="4" r="2.2"/>
+                  </g>
+                </svg>
+
+                <span class="absolute bottom-4 left-6 text-xs text-slate-400 font-serif">P.1</span>
+              </div>
+            `;
+          },
+        },
+        {
+          id: 'p2-3',
+          pill: { en: 'P.2-3 Entrance', zh: 'P.2-3 入口' },
+          label: { en: 'P.2 – P.3 Spread 1: A Mysterious Scent in the Cold Wind', zh: 'P.2 – P.3 跨頁一：寒風裡的神秘氣味' },
+          render: () => {
+            const isEn = state.lang === 'en';
+            return `
+              <div class="relative w-full h-full min-h-[480px] sm:min-h-[540px] grid grid-cols-1 md:grid-cols-2 overflow-hidden bg-slate-950">
+                <div class="absolute inset-0">
+                  ${renderArt('img1')}
+                  <div class="absolute inset-0 bg-gradient-to-b from-slate-950/75 via-transparent to-slate-950/65"></div>
+                </div>
+                <div class="hidden md:block absolute inset-y-0 left-1/2 -translate-x-1/2 w-10 book-spine pointer-events-none z-20"></div>
+
+                <!-- Left Page P.2 -->
+                <div class="relative z-10 p-5 sm:p-8 flex flex-col justify-between">
+                  <div class="bg-slate-950/60 backdrop-blur-[2px] rounded-2xl p-4 sm:p-5 border border-amber-200/15 space-y-3 text-amber-50 font-serif text-sm sm:text-[14.5px] leading-relaxed night-text-shadow">
+                    ${
+                      isEn
+                        ? `<p>December in Edinburgh brought a chilly breeze that brushed gently against their cheeks like icy feathers. Little A, visiting all the way from Macau, had set foot in this ancient Scottish city for the very first time to spend a white Christmas with his family.</p>
+                           <p>As twilight fell and the city lights flickered to life, the family headed excitedly to the famous Edinburgh Christmas Market. Nestled in Princes Street Gardens, a dazzling Ferris wheel turned slowly against the night sky. Just as they stepped up to the entrance beside a dark stretch of grass, Little A suddenly stopped, sniffed the air hard, and said with complete seriousness:</p>
+                           <p class="text-amber-300 font-bold text-base sm:text-lg tracking-wide">“Huh? It smells like a fox here!”</p>`
+                        : `<p>十二月的愛丁堡，寒風像帶著冰晶的羽毛，輕輕拂過臉龐。來自澳門的小朋友A，第一次踏上這座蘇格蘭古城，與家人共度白色聖誕。</p>
+                           <p>這天晚上，華燈初上，一家人興致勃勃地前往著名的愛丁堡聖誕市集。市集坐落在王子街花園一帶，璀璨的摩天輪在夜空中緩緩轉動。就在剛步入市集入口、經過一片漆黑的草地時，小朋友A突然停下腳步，用力抽了抽鼻子，一臉認真地說：</p>
+                           <p class="text-amber-300 font-bold text-base sm:text-lg tracking-wide">「咦？這裡有狐狸的味道！」</p>`
+                    }
+                  </div>
+                  <span class="hidden md:inline-block text-xs text-amber-100/70 font-serif mt-3">P.2</span>
+                </div>
+
+                <!-- Right Page P.3 -->
+                <div class="relative z-10 p-5 sm:p-8 flex flex-col justify-end">
+                  <div class="bg-slate-950/65 backdrop-blur-[2px] rounded-2xl p-4 sm:p-5 border border-amber-200/15 text-amber-50 font-serif text-sm sm:text-[14.5px] leading-relaxed night-text-shadow">
+                    ${
+                      isEn
+                        ? `<p>The grown-ups exchanged amused smiles. Taking a deep breath, all they could notice in the crisp night air was a faint, earthy, musky odor. “Silly boy, that’s just a big lawn over there—it’s only the smell of winter grass and damp soil!” they laughed, brushing it off as they took his hand and walked into the bustling market.</p>`
+                        : `<p>同行的成年人聽了，紛紛相視而笑。大家深吸了一口氣，除了冷冽的空氣，就只有一股微帶土腥與麝香的奇特氣味。「傻瓜，這附近是一大片草地，那只是冬天青草和泥土的味道啦！」大人們不以為然，拉著他的手，走進了熱鬧的市集裡。</p>`
+                    }
+                  </div>
+                  <div class="flex justify-between md:justify-end text-xs text-amber-100/70 font-serif mt-2">
+                    <span class="md:hidden">P.2 – P.3</span>
+                    <span class="hidden md:inline">P.3</span>
+                  </div>
+                </div>
+              </div>
+            `;
+          },
+        },
+        {
+          id: 'p4-5',
+          pill: { en: 'P.4-5 Cocoa', zh: 'P.4-5 熱飲' },
+          label: { en: 'P.4 – P.5 Spread 2: Golden Hot Chocolate & Marshmallows', zh: 'P.4 – P.5 跨頁二：金光閃閃的棉花糖朱古力' },
+          render: () => {
+            const isEn = state.lang === 'en';
+            return `
+              <div class="relative w-full h-full min-h-[480px] sm:min-h-[540px] grid grid-cols-1 md:grid-cols-2 overflow-hidden bg-slate-950">
+                <div class="absolute inset-0">
+                  ${renderArt('img2')}
+                  <div class="absolute inset-0 bg-gradient-to-br from-slate-950/75 via-transparent to-slate-950/35"></div>
+                </div>
+                <div class="hidden md:block absolute inset-y-0 left-1/2 -translate-x-1/2 w-10 book-spine pointer-events-none z-20"></div>
+
+                <!-- Left Page P.4 -->
+                <div class="relative z-10 p-5 sm:p-8 flex flex-col justify-between">
+                  <div class="bg-slate-950/60 backdrop-blur-[2px] rounded-2xl p-4 sm:p-6 border border-amber-300/25 text-amber-50 font-serif text-sm sm:text-[15px] leading-loose night-text-shadow max-w-md">
+                    ${
+                      isEn
+                        ? `<p>Inside, the market glowed with festive lights. The family strolled happily through the festivities and stopped by a glittering golden drinks stall to buy rich, delicious, piping-hot chocolate topped with marshmallows. Warming their hands around the sweet cups, they wandered joyfully past rows of charming wooden chalets.</p>`
+                        : `<p>市集內燈火通明，一家人開心地四處遊玩，還在一間金光閃閃的熱飲檔口前停下腳步，買了美味香濃、熱呼呼的棉花糖朱古力。大家一邊暖著手、一邊享受著香甜的熱飲，漫步在琳瑯滿目的木屋攤位之間。</p>`
+                    }
+                  </div>
+                  <span class="hidden md:inline-block text-xs text-amber-100/80 font-serif">P.4</span>
+                </div>
+
+                <!-- Right Page P.5 -->
+                <div class="relative z-10 p-5 sm:p-8 flex items-end justify-end">
+                  <span class="text-xs text-amber-100/80 font-serif bg-slate-950/40 px-2 py-0.5 rounded">
+                    <span class="md:hidden">P.4 – </span>P.5
+                  </span>
+                </div>
+              </div>
+            `;
+          },
+        },
+        {
+          id: 'p6-7',
+          pill: { en: 'P.6-7 Fox', zh: 'P.6-7 狐狸' },
+          label: { en: 'P.6 – P.7 Spread 3: A Magical Encounter in the Snowy Night', zh: 'P.6 – P.7 跨頁三：雪夜裡的驚喜偶遇' },
+          render: () => {
+            const isEn = state.lang === 'en';
+            return `
+              <div class="relative w-full h-full min-h-[480px] sm:min-h-[540px] grid grid-cols-1 md:grid-cols-2 overflow-hidden bg-slate-950">
+                <div class="absolute inset-0">
+                  ${renderArt('img3')}
+                  <div class="absolute inset-0 bg-gradient-to-b from-slate-950/80 via-slate-950/15 to-transparent"></div>
+                </div>
+                <div class="hidden md:block absolute inset-y-0 left-1/2 -translate-x-1/2 w-10 book-spine pointer-events-none z-20"></div>
+
+                <!-- Left Page P.6 -->
+                <div class="relative z-10 p-5 sm:p-8 flex flex-col justify-between">
+                  <div class="bg-slate-950/60 backdrop-blur-[2px] rounded-2xl p-4 sm:p-5 border border-amber-200/20 text-amber-50 font-serif text-sm sm:text-[14.5px] leading-relaxed night-text-shadow">
+                    ${
+                      isEn
+                        ? `<p>About fifteen minutes later, as they neared the market exit, a nimble reddish-orange figure suddenly darted out from the dimly lit bushes—it was a real, wild fox! With a big, fluffy tail, it paused in the chilly breeze to look curiously at the passersby. It was utterly adorable.</p>`
+                        : `<p>大概十五分鐘後，當他們行至近市集出口處，突然，一道橘紅色的靈巧身影從燈火闌珊的灌木叢裡鑽了出來——竟然是一隻活生生的野生狐狸！牠有著毛茸茸的大尾巴，在冷風中好奇地打量著行人，模樣可愛極了。</p>`
+                    }
+                  </div>
+                  <span class="hidden md:inline-block text-xs text-amber-100/80 font-serif">P.6</span>
+                </div>
+
+                <!-- Right Page P.7 -->
+                <div class="relative z-10 p-5 sm:p-8 flex flex-col justify-between">
+                  <div class="bg-slate-950/65 backdrop-blur-[2px] rounded-2xl p-4 sm:p-5 border border-amber-300/25 text-amber-50 font-serif text-sm sm:text-[14.5px] leading-relaxed night-text-shadow">
+                    ${
+                      isEn
+                        ? `<p>At first, everyone held their breath in delight, scrambling for their phones to snap a photo. Only after the fox gracefully turned and vanished into the night did a sudden realization hit them. They looked at one another, the exact same giant question popping into everyone’s mind:</p>`
+                        : `<p>眾人先是驚喜得屏住呼吸，忙著掏出手機拍照。直到狐狸輕盈地轉身消失在夜色裡，大家才猛然回過神來，面面相覷，心裡同時冒出一個大大的問號：</p>`
+                    }
+                  </div>
+                  <div class="flex justify-end text-xs text-amber-100/80 font-serif mt-2">
+                    <span class="md:hidden">P.6 – </span>P.7
+                  </div>
+                </div>
+              </div>
+            `;
+          },
+        },
+        {
+          id: 'p8-9',
+          pill: { en: 'P.8-9 Mystery', zh: 'P.8-9 猜謎' },
+          label: { en: 'P.8 – P.9 Spread 4: Interactive Mystery Quiz', zh: 'P.8 – P.9 跨頁四：互動翻頁猜謎' },
+          render: () => {
+            const isEn = state.lang === 'en';
+            const options = isEn
+              ? [
+                  {
+                    key: 'A',
+                    title: 'Option A (Super-Sniffer)',
+                    text: 'Little A was born with an extraordinary memory for smells. He had once gotten up close to a fox at a zoo in Macau, so he recognized the scent immediately.',
+                    feedback: 'A fun guess! But can you really get close enough to smell a wild fox at a zoo in Macau? Turn the page to discover the truth!',
+                  },
+                  {
+                    key: 'B',
+                    title: 'Option B (Museum Explorer)',
+                    text: 'Earlier that morning, Little A visited the National Museum of Scotland and actually smelled the scent of a fox in the second-floor animal discovery zone.',
+                    feedback: 'Whoa! What sharp detective instincts! Turn the page to step inside the museum and check your guess!',
+                  },
+                  {
+                    key: 'C',
+                    title: 'Option C (Local Tip-Off)',
+                    text: 'Back by the grassy entrance, a friendly Edinburgh market vendor secretly whispered to Little A that a fox had just run into the bushes.',
+                    feedback: 'Ooh, a secret informant! Did a market stall owner really tip him off? Turn the page to reveal the answer!',
+                  },
+                ]
+              : [
+                  {
+                    key: 'A',
+                    title: '選項 A（嗅覺天賦派）',
+                    text: '小朋友A天生擁有過人的嗅覺記憶，他曾在澳門的動物園近距離接觸過狐狸，因此一聞就認出來了。',
+                    feedback: '很有趣的推想喔！不過澳門的動物園裡真的能近距離聞到野生狐狸味嗎？翻開下一頁看看真相吧！',
+                  },
+                  {
+                    key: 'B',
+                    title: '選項 B（博物館探索派）',
+                    text: '小朋友A早上曾到過蘇格蘭國家博物館，在二樓的動物探索區裡，親身嗅過狐狸的味道。',
+                    feedback: '哇！你的偵探直覺好敏銳！快翻開下一頁，一起走進博物館驗證你的猜想吧！',
+                  },
+                  {
+                    key: 'C',
+                    title: '選項 C（當地線人派）',
+                    text: '剛才在草地邊，有一位愛丁堡的市集攤販偷偷告訴小朋友A，草叢裡剛剛有狐狸跑過去。',
+                    feedback: '原來你猜有神秘線人！到底是不是攤販悄悄通風報信呢？翻開下一頁揭曉答案！',
+                  },
+                ];
+
+            const activeFeedback = options.find((o) => o.key === state.selectedQuizOption)?.feedback || '';
+
+            return `
+              <div class="relative w-full h-full min-h-[480px] sm:min-h-[540px] grid grid-cols-1 md:grid-cols-2 bg-gradient-to-br from-[#0c142c] via-[#152242] to-[#0f172a] text-amber-50 overflow-hidden">
+                <div class="hidden md:block absolute inset-y-0 left-1/2 -translate-x-1/2 w-10 book-spine pointer-events-none z-20"></div>
+
+                <!-- Left Page P.8 -->
+                <div class="relative p-6 sm:p-10 flex flex-col justify-between border-b md:border-b-0 md:border-r border-amber-200/10">
+                  <div class="text-amber-300/80 text-xs tracking-widest font-semibold">
+                    ${isEn ? '✦ DETECTIVE TIME ✦' : '✦ 動動腦筋時間 ✦'}
+                  </div>
+
+                  <div class="my-auto py-4 flex flex-col items-center text-center">
+                    <svg class="w-28 h-28 sm:w-32 sm:h-32 mb-5 text-amber-300 drop-shadow-[0_0_20px_rgba(251,191,36,0.25)]" viewBox="0 0 120 120" fill="none">
+                      <circle cx="52" cy="52" r="36" stroke="currentColor" stroke-width="4" fill="#1e293b" fill-opacity="0.7"/>
+                      <line x1="78" y1="78" x2="106" y2="106" stroke="currentColor" stroke-width="8" stroke-linecap="round"/>
+                      <path d="M36 62 Q48 40 52 34 L56 44 Q64 42 70 34 L68 54 Q70 68 52 72 Q36 68 36 62 Z" fill="#f97316"/>
+                      <circle cx="46" cy="56" r="2.2" fill="#0f172a"/><circle cx="59" cy="56" r="2.2" fill="#0f172a"/>
+                      <circle cx="52.5" cy="64" r="2.5" fill="#0f172a"/>
+                    </svg>
+
+                    <h3 class="font-serif font-bold text-xl sm:text-2xl text-amber-200 leading-relaxed">
+                      ${
+                        isEn
+                          ? 'There are no wild foxes in Macau—how on earth did Little A know what a fox smells like?'
+                          : '澳門根本沒有野生狐狸，<br/>小朋友A到底是怎麼知道「狐狸味」的？'
+                      }
+                    </h3>
+                    <p class="mt-3 text-sm text-slate-300">
+                      ${
+                        isEn
+                          ? 'Put on your thinking cap! Tap one of the three clues on the right to guess the truth.'
+                          : '動動腦筋：你猜真相是什麼？<br/>請從右側三個選項中，點選猜猜看結局的真相吧！'
+                      }
+                    </p>
+                  </div>
+
+                  <span class="text-xs text-slate-400 font-serif">P.8</span>
+                </div>
+
+                <!-- Right Page P.9 -->
+                <div class="relative p-6 sm:p-9 flex flex-col justify-between">
+                  <div class="space-y-3 my-auto">
+                    ${options
+                      .map((opt) => {
+                        const selected = state.selectedQuizOption === opt.key;
+                        return `
+                          <button
+                            type="button"
+                            data-quiz="${opt.key}"
+                            class="quiz-option w-full text-left p-3.5 sm:p-4 rounded-xl border-2 transition cursor-pointer ${
+                              selected
+                                ? 'bg-amber-400/20 border-amber-300 shadow-[0_0_20px_rgba(251,191,36,0.2)]'
+                                : 'bg-slate-900/60 border-amber-200/20 hover:border-amber-300/60 hover:bg-slate-800/70'
+                            }"
+                          >
+                            <div class="flex items-center justify-between mb-1 gap-2">
+                              <span class="font-serif font-bold text-amber-300 text-sm sm:text-base">${opt.title}</span>
+                              <span class="shrink-0 text-xs px-2 py-0.5 rounded-full ${
+                                selected ? 'bg-amber-300 text-slate-950 font-bold' : 'bg-slate-800 text-slate-400'
+                              }">
+                                ${selected ? (isEn ? 'Picked ✓' : '已選擇 ✓') : (isEn ? 'Tap to Guess' : '點我猜猜')}
+                              </span>
+                            </div>
+                            <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">${opt.text}</p>
+                          </button>
+                        `;
+                      })
+                      .join('')}
+
+                    ${
+                      activeFeedback
+                        ? `<div class="p-3 rounded-xl bg-amber-500/15 border border-amber-300/40 text-amber-100 text-xs sm:text-sm leading-relaxed">
+                             💡 ${activeFeedback}
+                           </div>`
+                        : ''
+                    }
+                  </div>
+
+                  <div class="flex items-center justify-between pt-3 text-xs font-serif">
+                    <span class="text-amber-300/90 animate-pulse">
+                      ${isEn ? 'Ready to find out? Turn the page for the truth! →' : '猜好了嗎？翻開下一頁揭曉真相！ →'}
+                    </span>
+                    <span class="text-slate-400">P.9</span>
+                  </div>
+                </div>
+              </div>
+            `;
+          },
+        },
+        {
+          id: 'p10-11',
+          pill: { en: 'P.10-11 Museum', zh: 'P.10-11 博物館' },
+          label: { en: 'P.10 – P.11 Spread 5: The Truth Revealed · National Museum of Scotland', zh: 'P.10 – P.11 跨頁五：真相大白・蘇格蘭國家博物館' },
+          render: () => {
+            const isEn = state.lang === 'en';
+            return `
+              <div class="relative w-full h-full min-h-[480px] sm:min-h-[540px] grid grid-cols-1 md:grid-cols-2 overflow-hidden bg-parchment">
+                <div class="absolute inset-0">
+                  ${renderArt('img4')}
+                </div>
+                <div class="hidden md:block absolute inset-y-0 left-1/2 -translate-x-1/2 w-10 book-spine pointer-events-none z-20"></div>
+
+                <!-- Left Page P.10 -->
+                <div class="relative z-10 p-5 sm:p-7 flex flex-col justify-between">
+                  <div class="bg-[#faf5eb]/92 backdrop-blur-sm rounded-2xl p-4 sm:p-5 border border-amber-900/20 shadow-lg text-slate-800 font-serif text-xs sm:text-[13.5px] leading-relaxed space-y-2.5">
+                    <div class="inline-block px-3 py-1 rounded-full bg-forest text-amber-50 text-xs sm:text-sm font-bold tracking-wide">
+                      ${isEn ? 'The Real Answer: Option B' : '揭曉真實答案：選項 B'}
+                    </div>
+                    ${
+                      isEn
+                        ? `<p>As it turned out, earlier that very morning, the family had visited the famous <strong>National Museum of Scotland</strong>.</p>
+                           <p>Stepping into the sunlit Grand Gallery with its soaring stone columns, Little A was instantly captivated by the mighty T-Rex skeleton standing guard at the entrance to the Natural World galleries. Inside the animal halls, it felt like a magical zoo without fences: huge models of marine creatures floated high overhead as if swimming through the air, while lifelike specimens of African elephants, giraffes, hippos, and polar bears stood nearby, letting visitors admire every detail of their fur and posture up close.</p>`
+                        : `<p>原來，就在當天早上，一家人剛參觀過著名的<strong>蘇格蘭國家博物館（National Museum of Scotland）</strong>。</p>
+                           <p>踏進採光明亮、石柱高聳的中央大廳後，小朋友A便被自然世界展區門口那具氣勢磅礴的暴龍骨架深深吸引。走進動物展區，四周彷彿變成了一座沒有圍欄的奇幻動物園：抬頭望去，巨大的海洋生物模型高高懸掛在半空中，彷彿在頭頂悠游；身旁則是栩栩如生的非洲象、長頸鹿、河馬與北極熊標本，讓人得以近距離觀察牠們的毛髮與神態。</p>`
+                    }
+                  </div>
+                  <span class="hidden md:inline-block text-xs text-slate-800 bg-[#faf5eb]/80 px-2 py-0.5 rounded w-fit font-serif">P.10</span>
+                </div>
+
+                <!-- Right Page P.11 -->
+                <div class="relative z-10 p-5 sm:p-7 flex flex-col justify-between">
+                  <div class="bg-[#faf5eb]/92 backdrop-blur-sm rounded-2xl p-4 sm:p-5 border border-amber-900/20 shadow-lg text-slate-800 font-serif text-xs sm:text-[13.5px] leading-relaxed">
+                    ${
+                      isEn
+                        ? `<p>While the grown-ups were busy taking photos beside the grand displays, curious Little A wandered straight into the interactive animal discovery zone on the second floor. There, a row of hands-on stations invited children to experience the animal kingdom through their senses—some showed how insects see through compound eyes, others played the calls of dolphins and elephants, and the one that fascinated Little A most was the <strong>“Explore Animal Scents”</strong> sniffing station.</p>`
+                        : `<p>大人們忙著在宏偉的標本前拍照留念，充滿好奇心的小朋友A卻一頭鑽進了二樓的動物探索互動區。那裡設有一排專門讓小朋友「用感官體驗動物世界」的互動裝置——有的能模擬昆蟲的複眼視覺，有的能聽見海豚與大象的聲音，而最吸引小朋友A的，是一組<strong>「動物氣味測試」</strong>的嗅覺體驗站。</p>`
+                    }
+                  </div>
+                  <div class="flex justify-end">
+                    <span class="text-xs text-slate-800 bg-[#faf5eb]/80 px-2 py-0.5 rounded font-serif">
+                      <span class="md:hidden">P.10 – </span>P.11
+                    </span>
+                  </div>
+                </div>
+              </div>
+            `;
+          },
+        },
+        {
+          id: 'p12-13',
+          pill: { en: 'P.12-13 Proof', zh: 'P.12-13 印證' },
+          label: { en: 'P.12 – P.13 Spread 6: From Curiosity to Real-World Discovery', zh: 'P.12 – P.13 跨頁六：從好奇心到真實印證' },
+          render: () => {
+            const isEn = state.lang === 'en';
+            return `
+              <div class="relative w-full h-full min-h-[480px] sm:min-h-[540px] grid grid-cols-1 md:grid-cols-2 parchment-bg text-slate-800 overflow-hidden">
+                <div class="hidden md:block absolute inset-y-0 left-1/2 -translate-x-1/2 w-10 book-spine pointer-events-none z-20"></div>
+
+                <svg class="hidden md:block absolute top-24 left-1/2 -translate-x-1/2 w-48 h-24 pointer-events-none z-10 text-amber-600/60" viewBox="0 0 200 90" fill="none">
+                  <path d="M5 55 Q60 10 100 45 T195 35" stroke="currentColor" stroke-width="2.5" stroke-dasharray="6 6" stroke-linecap="round"/>
+                  <text x="100" y="24" text-anchor="middle" fill="#b45309" font-size="11" font-family="serif">${isEn ? 'Scent Memory Link ✦' : '氣味記憶的連結 ✦'}</text>
+                </svg>
+
+                <!-- Left Page P.12 -->
+                <div class="relative p-6 sm:p-9 flex flex-col justify-between items-center text-center border-b md:border-b-0 border-amber-900/10">
+                  <div class="flex flex-col items-center">
+                    <div class="w-40 h-40 sm:w-48 sm:h-48 rounded-full overflow-hidden border-4 border-amber-700/35 shadow-xl bg-amber-100 relative">
+                      ${renderArt('img4', 'scale-125 object-center')}
+                    </div>
+                    <span class="mt-2.5 text-[11px] font-semibold tracking-wider text-amber-800 bg-amber-200/60 px-3 py-0.5 rounded-full">
+                      ${isEn ? 'Morning · National Museum of Scotland' : '上午・蘇格蘭國家博物館'}
+                    </span>
+                  </div>
+
+                  <p class="mt-5 font-serif text-sm sm:text-[14.5px] leading-loose text-slate-700 text-left">
+                    ${
+                      isEn
+                        ? 'Standing on tiptoe, he leaned curiously toward each scent horn, pressing the buttons and taking a big sniff. When he tried the “Fox” button, a strong, distinctive, musky scent—mingled with wild woods and earth—wafted into his nose. Fascinated, he carefully read the sign beside it and remembered that this was the very scent wild foxes use to mark their territory.'
+                        : '他踮起腳尖，好奇地湊近每一個氣味孔，逐一按壓並用力聞了聞。當他試到「狐狸」的氣味按鈕時，一股濃烈、獨特又帶點草木與野性交織的麝香味撲鼻而來。他不僅覺得新奇，還仔細讀了旁邊的介紹牌，記住了這就是野生狐狸用來標記領地的味道。'
+                    }
+                  </p>
+
+                  <span class="self-start text-xs text-slate-400 font-serif mt-3">P.12</span>
+                </div>
+
+                <!-- Right Page P.13 -->
+                <div class="relative p-6 sm:p-9 flex flex-col justify-between items-center text-center">
+                  <div class="flex flex-col items-center">
+                    <div class="w-40 h-40 sm:w-48 sm:h-48 rounded-full overflow-hidden border-4 border-burgundy/40 shadow-xl bg-slate-900 relative">
+                      ${renderArt('img3', 'scale-125 object-left-bottom')}
+                    </div>
+                    <span class="mt-2.5 text-[11px] font-semibold tracking-wider text-burgundy bg-rose-100 px-3 py-0.5 rounded-full">
+                      ${isEn ? 'Evening · Edinburgh Christmas Market Exit' : '晚上・愛丁堡聖誕市集出口'}
+                    </span>
+                  </div>
+
+                  <p class="mt-5 font-serif text-sm sm:text-[14.5px] leading-loose text-slate-700 text-left">
+                    ${
+                      isEn
+                        ? 'Who would have guessed that just half a day later, as they arrived by the grassy entrance of the Edinburgh Christmas Market, that exact familiar smell would drift right into his nose? Even though the grown-ups didn’t believe him at first, Little A trusted his own firsthand experience—and fifteen minutes later, when the wild fox appeared before their eyes, his wonderful discovery was proven true!'
+                        : '沒想到才過了半天，晚上剛踏入愛丁堡聖誕市集的草地旁，這股似曾相識的氣味竟真實地飄進了他的鼻子裡。即便大人們一開始不以為然，小朋友A依然相信自己的親身體驗，直到十五分鐘後親眼看見野生狐狸現身，終於印證了這個奇妙的發現！'
+                    }
+                  </p>
+
+                  <span class="self-end text-xs text-slate-400 font-serif mt-3">P.13</span>
+                </div>
+              </div>
+            `;
+          },
+        },
+        {
+          id: 'p14-15',
+          pill: { en: 'P.14-15 Note', zh: 'P.14-15 結語' },
+          label: { en: 'P.14 A Note to Young Readers & P.15 Explorer’s Notebook', zh: 'P.14 給小讀者的話 ＆ P.15 小小探索家筆記／版權頁' },
+          render: () => {
+            const isEn = state.lang === 'en';
+            return `
+              <div class="relative w-full h-full min-h-[480px] sm:min-h-[540px] grid grid-cols-1 md:grid-cols-2 parchment-bg text-slate-800 overflow-hidden">
+                <div class="hidden md:block absolute inset-y-0 left-1/2 -translate-x-1/2 w-10 book-spine pointer-events-none z-20"></div>
+
+                <!-- Left Page P.14 -->
+                <div class="relative p-6 sm:p-9 flex flex-col justify-between border-b md:border-b-0 border-amber-900/10">
+                  <div class="border-2 border-double border-amber-800/35 rounded-2xl p-5 sm:p-6 bg-white/45 flex-1 flex flex-col justify-center">
+                    <div class="text-center mb-4">
+                      <span class="text-forest text-sm">🌿 ✦ 🌿</span>
+                      <h3 class="font-serif font-black text-xl sm:text-2xl text-burgundy mt-1">
+                        ${isEn ? 'A Note to Young Readers' : '給小讀者的話'}
+                      </h3>
+                    </div>
+
+                    <div class="font-serif text-sm sm:text-[14px] leading-loose text-slate-700 space-y-4">
+                      ${
+                        isEn
+                          ? `<p>As the old saying goes: <strong class="text-burgundy">“Traveling ten thousand miles is better than reading ten thousand books.”</strong> Books can show us what a fox looks like, but they can never tell us how it smells. When Little A stepped into the National Museum of Scotland—looking with his eyes, pressing with his hands, and sniffing with his nose—knowledge stopped being flat words on a page and came alive as a vivid sensory memory. That evening’s encounter on the streets of Edinburgh let him witness what he had learned in the real world.</p>
+                             <p>Even more importantly, this Christmas adventure teaches us that <strong class="text-forest">true knowledge begins with curiosity and a brave heart eager to discover.</strong> On our journeys, if we only rush from place to place, it is easy to miss the wonders hidden in the details. When we stay observant like Little A—daring to explore, making bold guesses, and carefully verifying them in real life—the whole world becomes our most extraordinary classroom.</p>`
+                          : `<p>古人說：<strong class="text-burgundy">「讀萬卷書，不如行萬里路。」</strong>書本能教會我們狐狸的模樣，卻無法傳遞牠的氣味。當小朋友A親自走進蘇格蘭國家博物館，用眼睛看、用手去按、用鼻子去聞，知識就不再是紙上冰冷的文字，而是化作了鮮活的五感記憶；當晚在愛丁堡街頭的偶遇，更讓他在真實世界中印證了所學。</p>
+                             <p>更重要的是，這場聖誕奇遇告訴我們：<strong class="text-forest">真正的知識，始於一顆充滿好奇與勇於發現的心。</strong>在旅途中，如果大人們只顧著趕路，很容易錯過藏在細節裡的驚喜；唯有像小朋友A一樣，對身邊的事物保持敏銳的觀察力，勇於探索、大膽假設，並在生活中小心求證，整個世界都會成為我們最精彩的教室。</p>`
+                      }
+                    </div>
+                  </div>
+                  <span class="text-xs text-slate-400 font-serif mt-3">P.14</span>
+                </div>
+
+                <!-- Right Page P.15 -->
+                <div class="relative p-6 sm:p-9 flex flex-col justify-between gap-4">
+                  <div class="rounded-2xl border-2 border-dashed border-amber-700/40 bg-amber-50/70 p-4 sm:p-5 flex-1 flex flex-col">
+                    <h4 class="font-serif font-bold text-base text-forest flex items-center gap-1.5">
+                      <span>🔍</span> ${isEn ? 'My Five-Senses Discovery Notebook' : '我的五感發現小筆記'}
+                    </h4>
+                    <p class="text-xs text-slate-500 mt-1 mb-2.5">
+                      ${
+                        isEn
+                          ? 'Have you smelled, seen, or discovered anything special on a trip or in everyday life recently? Write it down and share it with your family!'
+                          : '你最近在旅途或生活中，有沒有聞到、看到或發現什麼特別的事物呢？寫下來跟爸媽分享吧！'
+                      }
+                    </p>
+                    <textarea
+                      id="explorer-note-input"
+                      rows="4"
+                      placeholder="${isEn ? 'For example: Today at the park, I smelled fresh rain on the grass and sweet blossoms...' : '例如：今天我在公園裡聞到了雨後青草和桂花的香味……'}"
+                      class="w-full flex-1 rounded-xl bg-white/85 border border-amber-800/20 p-3 text-sm text-slate-700 font-serif focus:outline-none focus:border-amber-600 resize-none"
+                    >${escapeHTML(state.explorerNote)}</textarea>
+                  </div>
+
+                  <div class="rounded-xl bg-amber-900/5 border border-amber-900/15 p-3.5 text-[11px] text-slate-600 space-y-1 leading-relaxed">
+                    ${
+                      isEn
+                        ? `<div class="font-serif font-bold text-slate-800 text-xs mb-1">The Mysterious Scent of Edinburgh Christmas Market · Colophon</div>
+                           <div>Author: ${escapeHTML(state.authorName)} | Illustrator: ${escapeHTML(state.illustratorName)}</div>
+                           <div>Format: 26 × 19 cm Landscape Full-Color Hardcover Picture Book (16 Pages)</div>
+                           <div>First Edition: December 2026 | ISBN: 978-999-XXXX-XX-X (Reserved)</div>`
+                        : `<div class="font-serif font-bold text-slate-800 text-xs mb-1">《愛丁堡聖誕市集的神秘氣味》版權頁</div>
+                           <div>作者：${escapeHTML(state.authorName)}　｜　繪圖：${escapeHTML(state.illustratorName)}</div>
+                           <div>開本規格：26 × 19 cm 橫式全彩精裝繪本（16 頁）</div>
+                           <div>出版日期：2026 年 12 月初版　｜　ISBN：978-999-XXXX-XX-X（預留）</div>`
+                    }
+                  </div>
+
+                  <span class="self-end text-xs text-slate-400 font-serif">P.15</span>
+                </div>
+              </div>
+            `;
+          },
+        },
+        {
+          id: 'back-cover',
+          pill: { en: 'Back', zh: '封底' },
+          label: { en: 'Back Cover', zh: '封底 Back Cover' },
+          render: () => {
+            const isEn = state.lang === 'en';
+            return `
+              <div class="relative w-full h-full min-h-[480px] sm:min-h-[540px] bg-gradient-to-b from-[#0b132b] via-[#172544] to-[#1e293b] text-amber-50 flex flex-col justify-between p-8 sm:p-14 overflow-hidden">
+                <div class="absolute inset-0 opacity-40 pointer-events-none" style="background-image: radial-gradient(#fde68a 1px, transparent 1px); background-size: 48px 48px;"></div>
+
+                <div class="relative z-10 max-w-xl mx-auto my-auto text-center space-y-5">
+                  <div class="text-amber-300 text-sm tracking-[0.5em]">✦ ❄ ✦</div>
+                  ${
+                    isEn
+                      ? `<p class="font-serif text-base sm:text-lg leading-loose text-amber-50/95">
+                           On a frosty Christmas night in Edinburgh, Little A from Macau steps up to the festive market entrance and catches a mysterious scent—“It smells like a fox!” The grown-ups laugh it off as winter grass and soil, until fifteen minutes later, a real wild fox trots right out of the bushes...
+                         </p>
+                         <p class="font-serif text-sm sm:text-base leading-loose text-amber-200/90">
+                           There are no wild foxes in Macau—so how did Little A recognize the scent?<br/>
+                           Open the book and follow him on a magical Scottish winter adventure to uncover the answer!
+                         </p>`
+                      : `<p class="font-serif text-base sm:text-lg leading-loose text-amber-50/95">
+                           寒風凜冽的愛丁堡聖誕夜，來自澳門的小朋友A剛踏進市集入口，竟聞到一股神秘的「狐狸味」！大人們都笑稱那只是草地與泥土的味道，直到十五分鐘後，一隻活生生的野生狐狸真的從灌木叢裡現身了……
+                         </p>
+                         <p class="font-serif text-sm sm:text-base leading-loose text-amber-200/90">
+                           澳門沒有野生狐狸，小朋友A究竟是怎麼認出這股氣味的？<br/>
+                           快打開書頁，跟著他一起走進蘇格蘭的冬日奇遇，找尋答案吧！
+                         </p>`
+                  }
+
+                  <div class="pt-4 flex justify-center">
+                    <svg class="w-40 h-16 text-amber-400/80" viewBox="0 0 200 80" fill="currentColor">
+                      <path d="M72 52 Q52 46 44 62 Q58 72 78 60 Z" opacity="0.9"/>
+                      <ellipse cx="96" cy="54" rx="22" ry="12"/>
+                      <circle cx="118" cy="40" r="10"/>
+                      <polygon points="111,33 115,20 120,32"/>
+                      <polygon points="118,32 124,20 126,34"/>
+                      <rect x="82" y="60" width="4" height="14" rx="2"/>
+                      <rect x="104" y="60" width="4" height="14" rx="2"/>
+                      <path d="M20 74 Q100 66 180 74" stroke="#cbd5e1" stroke-width="2" fill="none" opacity="0.4"/>
+                    </svg>
+                  </div>
+                </div>
+
+                <div class="relative z-10 flex items-end justify-between gap-4 pt-4 border-t border-amber-200/15">
+                  <div class="text-xs text-slate-400 font-serif">
+                    ${isEn ? 'Ages 4–10 · Read-Aloud & Independent Reading' : '適讀年齡：4–10 歲親子共讀／自主閱讀'}
+                  </div>
+                  <div class="bg-white text-slate-900 rounded-lg px-3 py-2 flex flex-col items-center shadow-md">
+                    <div class="flex items-end gap-[2px] h-7">
+                      <span class="w-[2px] h-full bg-slate-900"></span><span class="w-[1px] h-full bg-slate-900"></span>
+                      <span class="w-[3px] h-full bg-slate-900"></span><span class="w-[1px] h-full bg-slate-900"></span>
+                      <span class="w-[2px] h-full bg-slate-900"></span><span class="w-[3px] h-full bg-slate-900"></span>
+                      <span class="w-[1px] h-full bg-slate-900"></span><span class="w-[2px] h-full bg-slate-900"></span>
+                      <span class="w-[1px] h-full bg-slate-900"></span><span class="w-[3px] h-full bg-slate-900"></span>
+                      <span class="w-[2px] h-full bg-slate-900"></span><span class="w-[1px] h-full bg-slate-900"></span>
+                    </div>
+                    <span class="text-[9px] font-mono tracking-widest mt-0.5">9789990000000</span>
+                  </div>
+                </div>
+              </div>
+            `;
+          },
+        },
+      ];
+
+      // ==========================================
+      // 4. DOM Elements & Helpers
+      // ==========================================
+      const viewport = document.getElementById('spread-viewport');
+      const spreadLabel = document.getElementById('spread-label');
+      const spreadCounter = document.getElementById('spread-counter');
+      const btnPrev = document.getElementById('btn-prev');
+      const btnNext = document.getElementById('btn-next');
+      const btnPrevSide = document.getElementById('btn-prev-side');
+      const btnNextSide = document.getElementById('btn-next-side');
+      const pagePills = document.getElementById('page-pills');
+      const snowLayer = document.getElementById('snow-layer');
+      const uploadModal = document.getElementById('upload-modal');
+      const toastEl = document.getElementById('toast');
+      const printRoot = document.getElementById('print-all-root');
+
+      let toastTimer = null;
+
+      function escapeHTML(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(message) {
+        if (!toastEl) return;
+        toastEl.textContent = message;
+        toastEl.classList.remove('opacity-0');
+        toastEl.classList.add('opacity-100');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('opacity-100');
+          toastEl.classList.add('opacity-0');
+        }, 2800);
+      }
+
+      // ==========================================
+      // 5. Render Engine & Language Sync
+      // ==========================================
+      function updateChromeLanguage() {
+        const isEn = state.lang === 'en';
+        document.documentElement.lang = isEn ? 'en' : 'zh-Hant';
+        document.title = isEn
+          ? 'The Mysterious Scent of Edinburgh Christmas Market — Picture Book'
+          : '《愛丁堡聖誕市集的神秘氣味》電子繪本';
+
+        document.getElementById('header-title').textContent = isEn
+          ? 'The Mysterious Scent of Edinburgh Christmas Market'
+          : '愛丁堡聖誕市集的神秘氣味';
+        document.getElementById('header-subtitle').textContent = isEn
+          ? 'A Scottish Winter Family Exploration Picture Book'
+          : '蘇格蘭冬日親子探索電子繪本';
+        document.getElementById('lang-label').textContent = isEn ? '中文' : 'English';
+        document.getElementById('snow-label').textContent = isEn
+          ? state.snowEnabled ? 'Snow: On' : 'Snow: Off'
+          : state.snowEnabled ? '雪花：開' : '雪花：關';
+        document.getElementById('print-label').textContent = isEn ? 'Export PDF' : '匯出 PDF';
+        document.getElementById('settings-label').textContent = isEn ? 'Settings' : '設定';
+        document.getElementById('prev-label').textContent = isEn ? 'Previous' : '上一頁';
+        document.getElementById('next-label').textContent = isEn ? 'Next' : '下一頁';
+        document.getElementById('nav-hint').innerHTML = isEn
+          ? 'Tip: Use <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-amber-200">←</kbd> <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-amber-200">→</kbd> keys or swipe to turn pages'
+          : '提示：可使用鍵盤 <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-amber-200">←</kbd> <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-amber-200">→</kbd> 或滑動畫面翻頁';
+      }
+
+      function renderSpread() {
+        try {
+          const isEn = state.lang === 'en';
+          const item = spreads[state.currentSpread];
+          viewport.innerHTML = `<div class="w-full h-full spread-animate">${item.render()}</div>`;
+          spreadLabel.textContent = item.label[state.lang];
+          spreadCounter.textContent = isEn
+            ? `Spread ${state.currentSpread + 1} / ${spreads.length}`
+            : `第 ${state.currentSpread + 1} / ${spreads.length} 跨頁`;
+
+          const isFirst = state.currentSpread === 0;
+          const isLast = state.currentSpread === spreads.length - 1;
+          btnPrev.disabled = isFirst;
+          btnPrevSide.disabled = isFirst;
+          btnNext.disabled = isLast;
+          btnNextSide.disabled = isLast;
+
+          // Bind interactive quiz buttons (P.8-9)
+          viewport.querySelectorAll('.quiz-option').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              state.selectedQuizOption = btn.getAttribute('data-quiz');
+              renderSpread();
+            });
+          });
+
+          // Bind Explorer's Notebook textarea (P.15)
+          const noteInput = viewport.querySelector('#explorer-note-input');
+          if (noteInput) {
+            noteInput.addEventListener('input', (e) => {
+              state.explorerNote = e.target.value;
+            });
+          }
+
+          renderPills();
+        } catch (err) {
+          console.error('Render spread error:', err);
+          showToast(state.lang === 'en' ? 'Error rendering page. Please refresh.' : '渲染頁面時發生錯誤，請重新整理。');
+        }
+      }
+
+      function renderPills() {
+        pagePills.innerHTML = spreads
+          .map((s, idx) => {
+            const active = idx === state.currentSpread;
+            return `
+              <button
+                type="button"
+                data-go="${idx}"
+                class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer ${
+                  active
+                    ? 'bg-amber-400 text-slate-950 font-bold shadow'
+                    : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700 hover:text-amber-100'
+                }"
+              >
+                ${s.pill[state.lang]}
+              </button>
+            `;
+          })
+          .join('');
+
+        pagePills.querySelectorAll('button[data-go]').forEach((b) => {
+          b.addEventListener('click', () => {
+            state.currentSpread = Number(b.getAttribute('data-go'));
+            renderSpread();
+          });
+        });
+      }
+
+      function goNext() {
+        if (state.currentSpread < spreads.length - 1) {
+          state.currentSpread += 1;
+          renderSpread();
+        }
+      }
+
+      function goPrev() {
+        if (state.currentSpread > 0) {
+          state.currentSpread -= 1;
+          renderSpread();
+        }
+      }
+
+      // ==========================================
+      // 6. Snowfall Particle Generator
+      // ==========================================
+      function buildSnow() {
+        snowLayer.innerHTML = '';
+        if (!state.snowEnabled) return;
+        const flakes = ['❄', '•', '✦', '•'];
+        for (let i = 0; i < 24; i++) {
+          const el = document.createElement('span');
+          el.className = 'snowflake';
+          el.textContent = flakes[i % flakes.length];
+          el.style.left = `${Math.random() * 100}vw`;
+          el.style.fontSize = `${8 + Math.random() * 10}px`;
+          el.style.opacity = `${0.3 + Math.random() * 0.5}`;
+          el.style.animationDuration = `${8 + Math.random() * 10}s`;
+          el.style.animationDelay = `${Math.random() * -14}s`;
+          snowLayer.appendChild(el);
+        }
+      }
+
+      // ==========================================
+      // 7. Event Listeners (Navigation, Touch, Keyboard, Modal, Print)
+      // ==========================================
+      btnPrev.addEventListener('click', goPrev);
+      btnNext.addEventListener('click', goNext);
+      btnPrevSide.addEventListener('click', goPrev);
+      btnNextSide.addEventListener('click', goNext);
+
+      document.addEventListener('keydown', (e) => {
+        if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+        if (e.key === 'ArrowRight') goNext();
+        else if (e.key === 'ArrowLeft') goPrev();
+        else if (e.key === 'Escape') closeUploadModal();
+      });
+
+      document.getElementById('btn-toggle-lang').addEventListener('click', () => {
+        state.lang = state.lang === 'en' ? 'zh' : 'en';
+        updateChromeLanguage();
+        renderSpread();
+        showToast(state.lang === 'en' ? '🌐 Switched to English' : '🌐 已切換為繁體中文');
+      });
+
+      document.getElementById('btn-toggle-snow').addEventListener('click', () => {
+        state.snowEnabled = !state.snowEnabled;
+        buildSnow();
+        updateChromeLanguage();
+        showToast(
+          state.lang === 'en'
+            ? state.snowEnabled ? '❄️ Edinburgh snowfall turned on' : 'Snowfall paused'
+            : state.snowEnabled ? '❄️ 已開啟愛丁堡冬夜飄雪效果' : '已暫停飄雪效果'
+        );
+      });
+
+      let touchStartX = 0;
+      let touchEndX = 0;
+      const bookStage = document.getElementById('book-stage');
+      bookStage.addEventListener(
+        'touchstart',
+        (e) => {
+          touchStartX = e.changedTouches[0].screenX;
+        },
+        { passive: true }
+      );
+      bookStage.addEventListener(
+        'touchend',
+        (e) => {
+          touchEndX = e.changedTouches[0].screenX;
+          const diff = touchStartX - touchEndX;
+          if (Math.abs(diff) > 55) {
+            if (diff > 0) goNext();
+            else goPrev();
+          }
+        },
+        { passive: true }
+      );
+
+      function openUploadModal() {
+        uploadModal.classList.remove('hidden');
+        uploadModal.classList.add('flex');
+      }
+      function closeUploadModal() {
+        uploadModal.classList.add('hidden');
+        uploadModal.classList.remove('flex');
+      }
+
+      document.getElementById('btn-open-upload').addEventListener('click', openUploadModal);
+      document.getElementById('btn-close-upload').addEventListener('click', closeUploadModal);
+      uploadModal.addEventListener('click', (e) => {
+        if (e.target === uploadModal) closeUploadModal();
+      });
+
+      document.getElementById('btn-done-upload').addEventListener('click', () => {
+        state.authorName = document.getElementById('input-author').value.trim() || 'Macau Family Travel Writer';
+        state.illustratorName = document.getElementById('input-illustrator').value.trim() || 'Winter Tales Studio';
+        state.coverSlot = document.getElementById('select-cover-img').value;
+        closeUploadModal();
+        renderSpread();
+        showToast(state.lang === 'en' ? '✨ Book settings updated!' : '✨ 已更新繪本設定！');
+      });
+
+      document.querySelectorAll('.upload-input').forEach((input) => {
+        input.addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          const slot = e.target.getAttribute('data-slot');
+          if (!file || !slot) return;
+          try {
+            if (state.images[slot]?.startsWith('blob:')) {
+              URL.revokeObjectURL(state.images[slot]);
+            }
+            state.images[slot] = URL.createObjectURL(file);
+            const statusEl = document.getElementById(`status-${slot}`);
+            if (statusEl) {
+              statusEl.textContent = state.lang === 'en' ? 'Loaded ✓' : '已暫時替換 ✓';
+              statusEl.className = 'text-[11px] text-amber-300 font-semibold';
+            }
+            renderSpread();
+            showToast(state.lang === 'en' ? `Preview loaded: ${file.name}` : `已載入預覽：${file.name}`);
+          } catch (err) {
+            console.error('Failed to load image:', err);
+            showToast(
+              state.lang === 'en'
+                ? 'Unable to read this image file. Please use JPG or PNG.'
+                : '無法讀取該圖片檔案，請確認格式為 JPG 或 PNG。'
+            );
+          }
+        });
+      });
+
+      document.getElementById('btn-reset-imgs').addEventListener('click', () => {
+        Object.keys(state.images).forEach((k) => {
+          if (state.images[k]?.startsWith('blob:')) URL.revokeObjectURL(state.images[k]);
+          state.images[k] = DEFAULT_GITHUB_IMAGES[k];
+          const statusEl = document.getElementById(`status-${k}`);
+          if (statusEl) {
+            statusEl.textContent = `Auto: ${k}.jpg`;
+            statusEl.className = 'text-[11px] text-emerald-400';
+          }
+        });
+        document.querySelectorAll('.upload-input').forEach((el) => (el.value = ''));
+        renderSpread();
+        showToast(
+          state.lang === 'en'
+            ? 'Reset to auto-load img1.jpg–img4.jpg'
+            : '已恢復自動讀取 img1.jpg～img4.jpg'
+        );
+      });
+
+      document.getElementById('btn-print').addEventListener('click', () => {
+        printRoot.innerHTML = spreads
+          .map((s) => `<div class="print-spread">${s.render()}</div>`)
+          .join('');
+        showToast(
+          state.lang === 'en'
+            ? 'Opening print dialog — choose "Save as PDF" in Landscape mode.'
+            : '正在開啟列印對話框，請選擇「另存為 PDF」與橫向列印。'
+        );
+        setTimeout(() => {
+          window.print();
+        }, 250);
+      });
+
+      window.addEventListener('afterprint', () => {
+        printRoot.innerHTML = '';
+      });
+
+      // Initialize immediately
+      buildSnow();
+      updateChromeLanguage();
+      renderSpread();
+    })();
+  </script>
+</body>
+</html>
